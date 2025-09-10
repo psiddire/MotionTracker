@@ -2,6 +2,8 @@
 
 A Garmin Connect IQ app that tracks hand movement in real-time, displaying XYZ acceleration values and calculating velocity from motion data.
 
+<img width="377" height="556" alt="Screenshot 2025-09-10 at 10 30 35 AM" src="https://github.com/user-attachments/assets/9a18e4c6-8dbb-4cc1-9306-a263ac746a73" />
+
 ## Features
 
 ### 📊 Real-time Motion Tracking
