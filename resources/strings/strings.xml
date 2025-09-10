@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<resources>
+    <string id="AppName">Motion Tracker</string>
+    <string id="StartTracking">Start Tracking</string>
+    <string id="StopTracking">Stop Tracking</string>
+    <string id="XAxis">X:</string>
+    <string id="YAxis">Y:</string>
+    <string id="ZAxis">Z:</string>
+    <string id="Velocity">Vel:</string>
+    <string id="NoSensor">No Accelerometer</string>
+    <string id="Calibrating">Calibrating...</string>
+</resources>

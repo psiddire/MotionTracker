@@ -1,0 +1,7 @@
+project.manifest = manifest.xml
+
+# Build for modern Garmin devices with accelerometer support
+base.resourcePath = $(base.resourcePath);resources
+
+# Compiler options
+base.compileroptions = -w

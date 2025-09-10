@@ -1,0 +1,27 @@
+# Garmin Connect IQ build files
+bin/
+*.prg
+
+# Developer keys (sensitive)
+developer_key*
+*.der
+*.pem
+*.key
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.temp
+
+# Build artifacts
+*.debug.xml
+*.fit
