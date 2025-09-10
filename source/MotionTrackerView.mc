@@ -11,7 +11,6 @@ import Toybox.Application.Storage;
 class MotionTrackerView extends WatchUi.View {
     private var _isTracking as Boolean = false;
     private var _timer as Timer.Timer?;
-    private var _sensorInfo as SensorInfo?;
     
     // Current motion data
     private var _currentAccelX as Float = 0.0;
@@ -64,7 +63,7 @@ class MotionTrackerView extends WatchUi.View {
                 System.println("Sensor registration failed: " + ex.getErrorMessage());
             }
         } else {
-            _statusMessage = Rez.Strings.NoSensor;
+            _statusMessage = "No Accelerometer";
         }
         
         // Load calibration data
@@ -72,8 +71,8 @@ class MotionTrackerView extends WatchUi.View {
     }
 
     // Called when app layout is loaded
-    function onLayout(dc as Dc) as Void {
-        setLayout(Rez.Layouts.WatchFace(dc));
+    function onLayout(dc as Graphics.Dc) as Void {
+        // No layout needed for custom drawing
     }
 
     // Called when this View is brought to the foreground
@@ -92,7 +91,7 @@ class MotionTrackerView extends WatchUi.View {
     }
 
     // Update the view
-    function onUpdate(dc as Dc) as Void {
+    function onUpdate(dc as Graphics.Dc) as Void {
         // Clear the screen
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();
@@ -105,8 +104,15 @@ class MotionTrackerView extends WatchUi.View {
         // Set text color
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         
+        // Calculate safe margins with more room at bottom
+        var margin = 15;
+        var topY = margin + 10;
+        var bottomY = height - margin - 30; // More space from bottom edge
+        var availableHeight = bottomY - topY;
+        var lineSpacing = availableHeight / 7; // Divide into 7 sections for tighter spacing
+        
         // Display title
-        dc.drawText(centerX, 20, Graphics.FONT_MEDIUM, "Motion Tracker", Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(centerX, topY, Graphics.FONT_SMALL, "Motion Tracker", Graphics.TEXT_JUSTIFY_CENTER);
         
         if (_statusMessage.length() > 0) {
             dc.drawText(centerX, centerY, Graphics.FONT_SMALL, _statusMessage, Graphics.TEXT_JUSTIFY_CENTER);
@@ -117,48 +123,37 @@ class MotionTrackerView extends WatchUi.View {
         var statusText = _isTracking ? "TRACKING" : "STOPPED";
         var statusColor = _isTracking ? Graphics.COLOR_GREEN : Graphics.COLOR_RED;
         dc.setColor(statusColor, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(centerX, 50, Graphics.FONT_SMALL, statusText, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(centerX, topY + lineSpacing, Graphics.FONT_TINY, statusText, Graphics.TEXT_JUSTIFY_CENTER);
         
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         
-        // Display mode indicator
-        var modeText = "Mode: ";
-        if (_displayMode == 0) {
-            modeText += "Main";
-        } else if (_displayMode == 1) {
-            modeText += "Velocity";
-        } else {
-            modeText += "Raw";
-        }
-        dc.drawText(centerX, 75, Graphics.FONT_TINY, modeText, Graphics.TEXT_JUSTIFY_CENTER);
-        
         if (_displayMode == 0) {
             // Main display: Acceleration + Total Velocity
-            dc.drawText(centerX, centerY - 40, Graphics.FONT_SMALL, 
-                "X: " + _currentAccelX.format("%.2f") + " m/s²", Graphics.TEXT_JUSTIFY_CENTER);
-            dc.drawText(centerX, centerY - 15, Graphics.FONT_SMALL, 
-                "Y: " + _currentAccelY.format("%.2f") + " m/s²", Graphics.TEXT_JUSTIFY_CENTER);
-            dc.drawText(centerX, centerY + 10, Graphics.FONT_SMALL, 
-                "Z: " + _currentAccelZ.format("%.2f") + " m/s²", Graphics.TEXT_JUSTIFY_CENTER);
+            dc.drawText(centerX, topY + lineSpacing * 2, Graphics.FONT_TINY, 
+                "X: " + _currentAccelX.format("%.1f"), Graphics.TEXT_JUSTIFY_CENTER);
+            dc.drawText(centerX, topY + lineSpacing * 3, Graphics.FONT_TINY, 
+                "Y: " + _currentAccelY.format("%.1f"), Graphics.TEXT_JUSTIFY_CENTER);
+            dc.drawText(centerX, topY + lineSpacing * 4, Graphics.FONT_TINY, 
+                "Z: " + _currentAccelZ.format("%.1f"), Graphics.TEXT_JUSTIFY_CENTER);
             
             // Total velocity
             dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(centerX, centerY + 40, Graphics.FONT_MEDIUM, 
-                "V: " + _totalVelocity.format("%.2f") + " m/s", Graphics.TEXT_JUSTIFY_CENTER);
+            dc.drawText(centerX, topY + lineSpacing * 5, Graphics.FONT_SMALL, 
+                "V: " + _totalVelocity.format("%.1f"), Graphics.TEXT_JUSTIFY_CENTER);
                 
         } else if (_displayMode == 1) {
             // Velocity components
-            dc.drawText(centerX, centerY - 40, Graphics.FONT_SMALL, 
-                "Vx: " + _velocityX.format("%.2f") + " m/s", Graphics.TEXT_JUSTIFY_CENTER);
-            dc.drawText(centerX, centerY - 15, Graphics.FONT_SMALL, 
-                "Vy: " + _velocityY.format("%.2f") + " m/s", Graphics.TEXT_JUSTIFY_CENTER);
-            dc.drawText(centerX, centerY + 10, Graphics.FONT_SMALL, 
-                "Vz: " + _velocityZ.format("%.2f") + " m/s", Graphics.TEXT_JUSTIFY_CENTER);
+            dc.drawText(centerX, topY + lineSpacing * 2, Graphics.FONT_TINY, 
+                "Vx: " + _velocityX.format("%.1f"), Graphics.TEXT_JUSTIFY_CENTER);
+            dc.drawText(centerX, topY + lineSpacing * 3, Graphics.FONT_TINY, 
+                "Vy: " + _velocityY.format("%.1f"), Graphics.TEXT_JUSTIFY_CENTER);
+            dc.drawText(centerX, topY + lineSpacing * 4, Graphics.FONT_TINY, 
+                "Vz: " + _velocityZ.format("%.1f"), Graphics.TEXT_JUSTIFY_CENTER);
             
             // Total velocity
             dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(centerX, centerY + 40, Graphics.FONT_MEDIUM, 
-                "Total: " + _totalVelocity.format("%.2f") + " m/s", Graphics.TEXT_JUSTIFY_CENTER);
+            dc.drawText(centerX, topY + lineSpacing * 5, Graphics.FONT_SMALL, 
+                "Total: " + _totalVelocity.format("%.1f"), Graphics.TEXT_JUSTIFY_CENTER);
                 
         } else {
             // Raw accelerometer data (before calibration)
@@ -166,26 +161,26 @@ class MotionTrackerView extends WatchUi.View {
             var rawY = _currentAccelY + _offsetY;
             var rawZ = _currentAccelZ + _offsetZ;
             
-            dc.drawText(centerX, centerY - 40, Graphics.FONT_SMALL, 
-                "Raw X: " + rawX.format("%.2f"), Graphics.TEXT_JUSTIFY_CENTER);
-            dc.drawText(centerX, centerY - 15, Graphics.FONT_SMALL, 
-                "Raw Y: " + rawY.format("%.2f"), Graphics.TEXT_JUSTIFY_CENTER);
-            dc.drawText(centerX, centerY + 10, Graphics.FONT_SMALL, 
-                "Raw Z: " + rawZ.format("%.2f"), Graphics.TEXT_JUSTIFY_CENTER);
+            dc.drawText(centerX, topY + lineSpacing * 2, Graphics.FONT_TINY, 
+                "X: " + rawX.format("%.1f"), Graphics.TEXT_JUSTIFY_CENTER);
+            dc.drawText(centerX, topY + lineSpacing * 3, Graphics.FONT_TINY, 
+                "Y: " + rawY.format("%.1f"), Graphics.TEXT_JUSTIFY_CENTER);
+            dc.drawText(centerX, topY + lineSpacing * 4, Graphics.FONT_TINY, 
+                "Z: " + rawZ.format("%.1f"), Graphics.TEXT_JUSTIFY_CENTER);
         }
         
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         
         // Display calibration status
-        var calibText = _isCalibrated ? "Calibrated" : "Not Calibrated";
+        var calibText = _isCalibrated ? "Cal: OK" : "Cal: NO";
         var calibColor = _isCalibrated ? Graphics.COLOR_GREEN : Graphics.COLOR_ORANGE;
         dc.setColor(calibColor, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(centerX, height - 40, Graphics.FONT_TINY, calibText, Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(centerX, topY + lineSpacing * 5.5, Graphics.FONT_TINY, calibText, Graphics.TEXT_JUSTIFY_CENTER);
         
-        // Instructions
+        // Instructions - positioned safely above bottom edge
         dc.setColor(Graphics.COLOR_BLUE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(centerX, height - 20, Graphics.FONT_TINY, 
-            _isTracking ? "SELECT=Stop  MENU=Options" : "SELECT=Start  MENU=Options", 
+        dc.drawText(centerX, topY + lineSpacing * 6.5, Graphics.FONT_TINY, 
+            _isTracking ? "SELECT=Stop" : "SELECT=Start", 
             Graphics.TEXT_JUSTIFY_CENTER);
     }
 

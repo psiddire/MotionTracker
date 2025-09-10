@@ -1,6 +1,3 @@
 <?xml version="1.0"?>
 <layout id="WatchFace">
-    <drawable id="Background" class="Dc">
-        <param name="color">Gfx.COLOR_BLACK</param>
-    </drawable>
 </layout>

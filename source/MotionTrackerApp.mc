@@ -2,6 +2,8 @@ import Toybox.Application;
 import Toybox.Lang;
 import Toybox.WatchUi;
 
+using Toybox.WatchUi as Ui;
+
 class MotionTrackerApp extends Application.AppBase {
 
     function initialize() {
@@ -16,10 +18,15 @@ class MotionTrackerApp extends Application.AppBase {
     function onStop(state as Dictionary?) as Void {
     }
 
-    // Return the initial view of your application here
-    function getInitialView() as Array<Views or InputDelegates>? {
+    // Return the initial view of your application here  
+    function getInitialView() as [Ui.Views] or [Ui.Views, Ui.InputDelegates] {
         var view = new MotionTrackerView();
-        return [ view, new MotionTrackerDelegate(view) ] as Array<Views or InputDelegates>;
+        var delegate = new MotionTrackerDelegate(view);
+        return [ view, delegate ];
     }
 
+}
+
+function getApp() as MotionTrackerApp {
+    return Application.getApp() as MotionTrackerApp;
 }

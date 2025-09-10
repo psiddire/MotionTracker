@@ -1,5 +1,8 @@
 import Toybox.Lang;
 import Toybox.WatchUi;
+import Toybox.System;
+
+using Toybox.WatchUi as Ui;
 
 class MotionTrackerDelegate extends WatchUi.BehaviorDelegate {
     private var _view as MotionTrackerView;
@@ -9,20 +12,34 @@ class MotionTrackerDelegate extends WatchUi.BehaviorDelegate {
         _view = view;
     }
 
-    // Handle menu button press
+    // Handle touchscreen tap or select button (primary action)
+    function onSelect() as Boolean {
+        if (_view.isTracking()) {
+            _view.stopTracking();
+            System.println("Stopping tracking via button");
+        } else {
+            _view.startTracking();
+            System.println("Starting tracking via button");
+        }
+        return true;
+    }
+
+    // Handle menu button or long press (secondary action)  
     function onMenu() as Boolean {
+        System.println("Menu button pressed");
+        
         var menu = new WatchUi.Menu2({:title=>"Motion Tracker"});
         
         if (_view.isTracking()) {
             menu.addItem(new WatchUi.MenuItem(
-                Rez.Strings.StopTracking,
+                "Stop Tracking",
                 null,
                 :stop_tracking,
                 {}
             ));
         } else {
             menu.addItem(new WatchUi.MenuItem(
-                Rez.Strings.StartTracking,
+                "Start Tracking", 
                 null,
                 :start_tracking,
                 {}
@@ -43,26 +60,40 @@ class MotionTrackerDelegate extends WatchUi.BehaviorDelegate {
             {}
         ));
 
+        menu.addItem(new WatchUi.MenuItem(
+            "Cycle Mode",
+            null,
+            :cycle_mode,
+            {}
+        ));
+
         WatchUi.pushView(menu, new MotionTrackerMenuDelegate(_view), WatchUi.SLIDE_UP);
         return true;
     }
 
-    // Handle select button press
-    function onSelect() as Boolean {
-        if (_view.isTracking()) {
-            _view.stopTracking();
-        } else {
-            _view.startTracking();
-        }
-        return true;
-    }
-
-    // Handle back button press
+    // Handle back button press - exit app
     function onBack() as Boolean {
         if (_view.isTracking()) {
             _view.stopTracking();
+            System.println("Stopping tracking on back");
         }
-        return false; // Allow default back behavior
+        return false; // Allow default back behavior (exit app)
+    }
+
+    // Handle key press events for physical buttons
+    function onKey(key) as Boolean {
+        System.println("Key pressed: " + key);
+        
+        if (key == WatchUi.KEY_ENTER) {
+            // Main button pressed - toggle tracking
+            return onSelect();
+        } else if (key == WatchUi.KEY_DOWN) {
+            // Down button - cycle display mode
+            _view.cycleDisplayMode();
+            return true;
+        }
+        
+        return false;
     }
 }
 
@@ -85,6 +116,8 @@ class MotionTrackerMenuDelegate extends WatchUi.Menu2InputDelegate {
             _view.resetData();
         } else if (id == :calibrate) {
             _view.calibrate();
+        } else if (id == :cycle_mode) {
+            _view.cycleDisplayMode();
         }
         
         WatchUi.popView(WatchUi.SLIDE_DOWN);
